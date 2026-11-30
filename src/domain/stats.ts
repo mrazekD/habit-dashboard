@@ -125,3 +125,29 @@ export function weeklyReps(reps: Map<string, number>, today: string, n: number):
     };
   });
 }
+
+export interface RepSet {
+  id: string;
+  ts: string;
+  value: number;
+}
+
+/** Jednotlivé série (záznamy s počtem opakování) po dnech, v pořadí zápisu. */
+export function setsByDay(entries: Entry[]): Map<string, RepSet[]> {
+  const map = new Map<string, RepSet[]>();
+  for (const e of active(entries)) {
+    if (e.value === null) continue;
+    const list = map.get(e.localDay) ?? [];
+    list.push({ id: e.id, ts: e.ts, value: e.value });
+    map.set(e.localDay, list);
+  }
+  for (const list of map.values()) list.sort((a, b) => a.ts.localeCompare(b.ts));
+  return map;
+}
+
+/** Poslední den před `today`, kdy byla zapsána aspoň jedna série. */
+export function previousSetDay(sets: Map<string, RepSet[]>, today: string): string | null {
+  let best: string | null = null;
+  for (const day of sets.keys()) if (day < today && (best === null || day > best)) best = day;
+  return best;
+}

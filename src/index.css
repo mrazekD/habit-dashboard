@@ -86,3 +86,16 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 
 .toast { position: fixed; left: 16px; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); max-width: 448px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 14px; }
 .toast button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #3a3e41; color: #fff; font-size: 14px; font-weight: 600; }
+
+.sets { background: rgba(255, 255, 255, 0.45); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sets h4 { margin: 0; font-size: 13px; font-weight: 600; }
+.sets p { margin: 0; }
+.set-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.set-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid rgba(15, 107, 92, 0.15); }
+.set-list li:last-child { border-bottom: 0; }
+.set-no { flex: 1; font-size: 14px; color: var(--good-fg2); }
+.set-val { font-size: 22px; font-weight: 700; }
+.set-time { font-size: 13px; color: var(--good-fg2); min-width: 44px; text-align: right; }
+.set-list button { width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: var(--good-fg2); font-size: 22px; line-height: 1; }
+.set-sum { font-size: 14px; font-weight: 600; color: var(--good-fg); }
+.set-prev { font-size: 13px; color: var(--good-fg2); }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, bestDay, countInWeek, doneDays, lastDays, repsByDay, repsDays, weekDays, weekStart, weekStatus, weekStreak, weeklyReps
+  addDays, bestDay, countInWeek, doneDays, lastDays, previousSetDay, repsByDay, repsDays, setsByDay, weekDays, weekStart, weekStatus, weekStreak, weeklyReps
 } from './stats';
 import type { Entry } from './types';
 
@@ -102,5 +102,20 @@ describe('opakování', () => {
   it('bestDay vybere největší součet, při shodě novější den', () => {
     expect(bestDay(new Map())).toBeNull();
     expect(bestDay(new Map([['2026-11-17', 40], ['2026-11-19', 40], ['2026-11-20', 10]]))).toEqual({ day: '2026-11-19', total: 40 });
+  });
+});
+
+describe('jednotlivé série', () => {
+  const at = (day: string, hour: number, value: number | null, deleted = false): Entry => ({
+    ...entry(day, value, deleted), ts: `${day}T${String(hour).padStart(2, '0')}:00:00.000Z`
+  });
+  it('řadí série podle času zápisu a vynechává prosté i smazané záznamy', () => {
+    const sets = setsByDay([at(MON, 18, 25), at(MON, 9, 20), at(MON, 12, null), at(MON, 20, 99, true)]);
+    expect(sets.get(MON)?.map((x) => x.value)).toEqual([20, 25]);
+  });
+  it('najde poslední předchozí den se sériemi, dnešek ne', () => {
+    const sets = setsByDay([at('2026-11-20', 9, 30), at('2026-11-23', 9, 30), at('2026-11-25', 9, 35)]);
+    expect(previousSetDay(sets, '2026-11-25')).toBe('2026-11-23');
+    expect(previousSetDay(sets, '2026-11-20')).toBeNull();
   });
 });

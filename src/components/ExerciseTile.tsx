@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { bestDay, doneDays, repsByDay, repsDays, weeklyReps } from '../domain/stats';
+import { bestDay, doneDays, previousSetDay, repsByDay, repsDays, setsByDay, weeklyReps } from '../domain/stats';
 import type { Entry, Tile } from '../domain/types';
 import { RepsChart } from './RepsChart';
 import { WeekProgress } from './WeekProgress';
@@ -10,9 +10,21 @@ interface Props {
   today: string;
   onMarkDone: () => void;
   onAddReps: (value: number) => void;
+  onDeleteSet: (id: string) => void;
 }
 
-export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Props) {
+const sumOf = (xs: { value: number }[]) => xs.reduce((a, x) => a + x.value, 0);
+
+function timeOf(ts: string): string {
+  return new Date(ts).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+}
+
+function dayLabel(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' });
+}
+
+export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps, onDeleteSet }: Props) {
   const metric = tile.metric;
   const done = doneDays(entries);
   const doneToday = done.has(today);
@@ -28,6 +40,10 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Pr
   const lastWeek = weeks[0].total;
   const best = bestDay(reps);
   const todayTotal = reps.get(today) ?? 0;
+  const sets = setsByDay(entries);
+  const todaySets = sets.get(today) ?? [];
+  const prevDay = previousSetDay(sets, today);
+  const prevSets = prevDay ? (sets.get(prevDay) ?? []) : [];
 
   return (
     <section className="tile" aria-label={tile.title}>
@@ -65,6 +81,38 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Pr
           <button className="btn-reps" onClick={() => onAddReps(value)}>
             Zapsat sérii {value} {metric.unit}
           </button>
+
+          <div className="sets">
+            <h4>Série dnes</h4>
+            {todaySets.length === 0 ? (
+              <p className="muted">Zatím žádná série.</p>
+            ) : (
+              <ol className="set-list">
+                {todaySets.map((x, i) => (
+                  <li key={x.id}>
+                    <span className="set-no">Série {i + 1}</span>
+                    <span className="set-val">
+                      {x.value} {metric.unit}
+                    </span>
+                    <span className="set-time">{timeOf(x.ts)}</span>
+                    <button aria-label={`Smazat sérii ${i + 1}: ${x.value} ${metric.unit}`} onClick={() => onDeleteSet(x.id)}>
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {todaySets.length > 0 && (
+              <p className="set-sum">
+                Celkem {sumOf(todaySets)} {metric.unit} ({todaySets.map((x) => x.value).join(' + ')})
+              </p>
+            )}
+            {prevDay && (
+              <p className="set-prev">
+                Minule, {dayLabel(prevDay)}: {prevSets.map((x) => x.value).join(' + ')} = {sumOf(prevSets)} {metric.unit}
+              </p>
+            )}
+          </div>
 
           <RepsChart reps={reps} today={today} unit={metric.unit} />
 

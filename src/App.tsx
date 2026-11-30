@@ -7,7 +7,7 @@ import { useTileData } from './useTileData';
 
 interface Toast {
   text: string;
-  entryId: string;
+  undo: () => Promise<void>;
 }
 
 function formatTime(d: Date): string {
@@ -39,16 +39,26 @@ export function App({ repo }: { repo: Repository }) {
     const now = new Date();
     const entry = await repo.addEntry({ tileId: tile.id, value, now });
     await reload();
+    showToast(`${label} · ${formatTime(now)}`, () => repo.deleteEntry(entry.id));
+  }
+
+  function showToast(text: string, undo: () => Promise<void>) {
     window.clearTimeout(timer.current);
-    setToast({ text: `${label} · ${formatTime(now)}`, entryId: entry.id });
+    setToast({ text, undo });
     timer.current = window.setTimeout(() => setToast(null), 6000);
   }
 
   async function undo() {
     if (!toast) return;
-    await repo.deleteEntry(toast.entryId);
+    await toast.undo();
     setToast(null);
     await reload();
+  }
+
+  async function deleteSet(id: string) {
+    await repo.deleteEntry(id);
+    await reload();
+    showToast('Série smazána', () => repo.restoreEntry(id));
   }
 
   async function exportData() {
@@ -69,6 +79,7 @@ export function App({ repo }: { repo: Repository }) {
         entries={entries}
         today={today}
         onMarkDone={() => void record(null, 'Cvičení splněno')}
+        onDeleteSet={(id) => void deleteSet(id)}
         onAddReps={(v) => void record(v, `${tile.metric?.name ?? 'Série'} ${v} ${tile.metric?.unit ?? ''}`.trim())}
       />
 
