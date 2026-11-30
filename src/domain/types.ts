@@ -1,5 +1,5 @@
 /** Verze schématu exportovaných dat a lokální databáze. Zvyšuj při každé nekompatibilní změně. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type TileType = 'yesno';
 
@@ -9,6 +9,8 @@ export interface MetricConfig {
   unit: string;
   /** Počet opakování, které se nabídnou jako výchozí krok. */
   step: number;
+  /** Kolik dní v týdnu má mít veličina záznam, aby byl týden splněn. null = bez týdenního cíle. */
+  weeklyGoal: number | null;
 }
 
 export interface Tile {
@@ -18,6 +20,8 @@ export interface Tile {
   direction: 'good' | 'bad';
   /** Volitelná číselná veličina u dlaždice (např. opakování kliků). */
   metric: MetricConfig | null;
+  /** Kolik dní v týdnu (po–ne) má být dlaždice splněná, aby byl týden splněn. null = bez týdenního cíle. */
+  weeklyGoal: number | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;

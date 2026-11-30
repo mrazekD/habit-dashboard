@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { doneDays, lastDays, repsByDay, repsProgress, streak } from '../domain/stats';
+import { bestDay, doneDays, repsByDay, repsDays, weeklyReps } from '../domain/stats';
 import type { Entry, Tile } from '../domain/types';
 import { RepsChart } from './RepsChart';
+import { WeekProgress } from './WeekProgress';
 
 interface Props {
   tile: Tile;
@@ -11,20 +12,22 @@ interface Props {
   onAddReps: (value: number) => void;
 }
 
-const DAY_WORD = (n: number) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
-
 export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Props) {
   const metric = tile.metric;
   const done = doneDays(entries);
   const doneToday = done.has(today);
   const reps = repsByDay(entries);
-  const progress = repsProgress(reps, today);
-  const s = streak(done, today);
 
   const lastSet = [...entries].filter((e) => e.value !== null).sort((a, b) => b.ts.localeCompare(a.ts))[0]?.value;
   const [pending, setPending] = useState<number | null>(null);
   const step = metric?.step ?? 5;
   const value = pending ?? lastSet ?? 10;
+
+  const weeks = weeklyReps(reps, today, 2);
+  const thisWeek = weeks[1].total;
+  const lastWeek = weeks[0].total;
+  const best = bestDay(reps);
+  const todayTotal = reps.get(today) ?? 0;
 
   return (
     <section className="tile" aria-label={tile.title}>
@@ -33,18 +36,7 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Pr
         <span className="tag">{tile.direction === 'good' ? 'zvyk' : 'zlozvyk'}</span>
       </div>
 
-      <div className="big-row">
-        <span className="big">{s}</span>
-        <span className="unit">
-          {DAY_WORD(s)} v řadě
-        </span>
-      </div>
-
-      <div className="dots" aria-label="Posledních 7 dní">
-        {lastDays(today, 7).map((d) => (
-          <span key={d} className={`dot${done.has(d) ? ' dot-on' : ''}`} title={d} />
-        ))}
-      </div>
+      <WeekProgress days={done} today={today} goal={tile.weeklyGoal} />
 
       <button className={`btn-main${doneToday ? ' btn-done' : ''}`} onClick={onMarkDone} disabled={doneToday}>
         {doneToday ? 'Dnes splněno ✓' : 'Označit dnes'}
@@ -55,9 +47,11 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Pr
           <div className="reps-head">
             <h3>{metric.name}</h3>
             <span className="muted">
-              dnes <strong>{progress.todayTotal}</strong> {metric.unit}
+              dnes <strong>{todayTotal}</strong> {metric.unit}
             </span>
           </div>
+
+          <WeekProgress days={repsDays(reps)} today={today} goal={metric.weeklyGoal} compact />
 
           <div className="stepper" role="group" aria-label={`Počet opakování: ${metric.name}`}>
             <button aria-label={`Méně o ${step}`} onClick={() => setPending(Math.max(1, value - step))}>
@@ -76,19 +70,15 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps }: Pr
 
           <dl className="facts">
             <div>
-              <dt>Posledních 7 dní</dt>
+              <dt>Tento týden</dt>
               <dd>
-                {progress.last7} {metric.unit}
-                {progress.deltaPct !== null && (
-                  <span className={`delta ${progress.deltaPct >= 0 ? 'delta-up' : 'delta-down'}`}>
-                    {progress.deltaPct >= 0 ? '▲' : '▼'} {Math.abs(progress.deltaPct)} %
-                  </span>
-                )}
+                {thisWeek} {metric.unit}
               </dd>
+              <dd className="facts-sub">minulý týden {lastWeek} {metric.unit}</dd>
             </div>
             <div>
               <dt>Nejlepší den</dt>
-              <dd>{progress.bestDay ? `${progress.bestDay.total} ${metric.unit}` : '–'}</dd>
+              <dd>{best ? `${best.total} ${metric.unit}` : '–'}</dd>
             </div>
           </dl>
         </div>

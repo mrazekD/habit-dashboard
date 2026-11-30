@@ -35,43 +35,93 @@ export function repsByDay(entries: Entry[]): Map<string, number> {
   return map;
 }
 
+/** Den s nejvíce opakováními (při shodě novější). */
+export function bestDay(reps: Map<string, number>): { day: string; total: number } | null {
+  let best: { day: string; total: number } | null = null;
+  for (const [day, total] of reps) {
+    if (total <= 0) continue;
+    if (!best || total > best.total || (total === best.total && day > best.day)) best = { day, total };
+  }
+  return best;
+}
+
+/** Pondělí týdne (týden je po–ne) obsahujícího daný den. */
+export function weekStart(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay(); // 0 = neděle
+  return addDays(key, -((dow + 6) % 7));
+}
+
+/** Sedm dní týdne od pondělí, ve kterém leží `day`. */
+export function weekDays(day: string): string[] {
+  const start = weekStart(day);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+export function countInWeek(days: Set<string>, day: string): number {
+  return weekDays(day).filter((d) => days.has(d)).length;
+}
+
+/** Dny, kdy je u veličiny součet opakování větší než nula. */
+export function repsDays(reps: Map<string, number>): Set<string> {
+  return new Set([...reps].filter(([, total]) => total > 0).map(([day]) => day));
+}
+
+export interface WeekStatus {
+  count: number;
+  goal: number;
+  done: boolean;
+  /** Kolik dní ještě chybí do splnění (0, když je hotovo). */
+  remaining: number;
+  /** Kolik dní do konce týdne zbývá včetně dneška. */
+  daysLeft: number;
+  /** Týden už nejde splnit, ani kdyby ses snažil každý zbývající den. */
+  impossible: boolean;
+}
+
+export function weekStatus(days: Set<string>, today: string, goal: number): WeekStatus {
+  const count = countInWeek(days, today);
+  const remaining = Math.max(0, goal - count);
+  const todayIdx = weekDays(today).indexOf(today);
+  // Dny od dneška do neděle, ale dnešek se počítá jen, pokud ještě nemá záznam.
+  const daysLeft = 7 - todayIdx;
+  const available = daysLeft - (days.has(today) ? 1 : 0);
+  return { count, goal, done: count >= goal, remaining, daysLeft, impossible: remaining > available };
+}
+
 /**
- * Série po sobě jdoucích splněných dní. Série přežije, pokud dnes ještě není
- * splněno, ale včera bylo (dnešek není ztracený).
+ * Série splněných týdnů. Rozpracovaný aktuální týden sérii nepřeruší: počítá se,
+ * jen když už je splněn, jinak se série počítá od minulého týdne.
  */
-export function streak(done: Set<string>, today: string): number {
-  let day = done.has(today) ? today : addDays(today, -1);
+export function weekStreak(days: Set<string>, today: string, goal: number): number {
+  if (goal <= 0) return 0;
+  let start = weekStart(today);
+  if (countInWeek(days, start) < goal) start = addDays(start, -7);
   let n = 0;
-  while (done.has(day)) {
+  for (let i = 0; i < 520 && countInWeek(days, start) >= goal; i++) {
     n += 1;
-    day = addDays(day, -1);
+    start = addDays(start, -7);
   }
   return n;
 }
 
-export interface RepsProgress {
-  todayTotal: number;
-  bestDay: { day: string; total: number } | null;
-  last7: number;
-  prev7: number;
-  /** Změna posledních 7 dní proti předchozím 7 v procentech, nebo null bez srovnání. */
-  deltaPct: number | null;
+export interface WeekReps {
+  /** Pondělí týdne. */
+  start: string;
+  total: number;
+  days: number;
 }
 
-export function repsProgress(reps: Map<string, number>, today: string): RepsProgress {
-  const sum = (days: string[]) => days.reduce((a, d) => a + (reps.get(d) ?? 0), 0);
-  const last14 = lastDays(today, 14);
-  const prev7 = sum(last14.slice(0, 7));
-  const last7 = sum(last14.slice(7));
-  let bestDay: RepsProgress['bestDay'] = null;
-  for (const [day, total] of reps) {
-    if (!bestDay || total > bestDay.total || (total === bestDay.total && day > bestDay.day)) bestDay = { day, total };
-  }
-  return {
-    todayTotal: reps.get(today) ?? 0,
-    bestDay,
-    last7,
-    prev7,
-    deltaPct: prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 100) : null
-  };
+/** Součty opakování za posledních `n` týdnů včetně aktuálního, od nejstaršího. */
+export function weeklyReps(reps: Map<string, number>, today: string, n: number): WeekReps[] {
+  const thisWeek = weekStart(today);
+  return Array.from({ length: n }, (_, i) => {
+    const start = addDays(thisWeek, -7 * (n - 1 - i));
+    const wk = weekDays(start);
+    return {
+      start,
+      total: wk.reduce((a, d) => a + (reps.get(d) ?? 0), 0),
+      days: wk.filter((d) => (reps.get(d) ?? 0) > 0).length
+    };
+  });
 }

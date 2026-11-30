@@ -10,11 +10,23 @@ class HabitDb extends Dexie {
 
   constructor(name = 'habit-dashboard') {
     super(name);
-    // Verze Dexie je číslo schématu úložiště; změny struktury přidávej jako novou verzi s upgrade().
+    // Starou verzi nikdy nepřepisuj. Každá změna dat je nová verze s upgrade().
     this.version(1).stores({
       tiles: 'id',
       entries: 'id, tileId, localDay, [tileId+localDay]'
     });
+    // v2: týdenní cíle (cvičení 5 dní v týdnu, kliky 3 dny v týdnu).
+    this.version(2)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('tiles')
+          .toCollection()
+          .modify((t: Partial<Tile> & { metric: Tile['metric'] }) => {
+            if (t.weeklyGoal === undefined) t.weeklyGoal = t.id === 'tile-cviceni' ? 5 : null;
+            if (t.metric && t.metric.weeklyGoal === undefined) t.metric.weeklyGoal = t.id === 'tile-cviceni' ? 3 : null;
+          })
+      );
   }
 }
 
@@ -36,7 +48,8 @@ export class DexieRepository implements Repository {
       type: 'yesno',
       title: 'Cvičení',
       direction: 'good',
-      metric: { name: 'Kliky', unit: '×', step: 5 },
+      weeklyGoal: 5,
+      metric: { name: 'Kliky', unit: '×', step: 5, weeklyGoal: 3 },
       createdAt: now,
       updatedAt: now,
       deletedAt: null

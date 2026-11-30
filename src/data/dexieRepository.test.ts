@@ -50,3 +50,37 @@ describe('DexieRepository', () => {
     expect(() => new Date(file.exportedAt).toISOString()).not.toThrow();
   });
 });
+
+describe('migrace databáze', () => {
+  it('v1 → v2: doplní týdenní cíle do existující dlaždice a zachová záznamy', async () => {
+    const name = `migrate-${n++}`;
+    // Databáze přesně v podobě, jak ji vytvořila verze 1.
+    const Dexie = (await import('dexie')).default;
+    const old = new Dexie(name);
+    old.version(1).stores({ tiles: 'id', entries: 'id, tileId, localDay, [tileId+localDay]' });
+    await old.table('tiles').add({
+      id: 'tile-cviceni', type: 'yesno', title: 'Cvičení', direction: 'good',
+      metric: { name: 'Kliky', unit: '×', step: 5 }, createdAt: 'a', updatedAt: 'a', deletedAt: null
+    });
+    await old.table('entries').add({
+      id: 'e1', tileId: 'tile-cviceni', ts: '2026-11-22T10:00:00.000Z', localDay: '2026-11-22', value: 20, note: null,
+      place: null, createdAt: 'a', updatedAt: 'a', deletedAt: null
+    });
+    old.close();
+
+    const repo = new DexieRepository(name);
+    const tiles = await repo.ensureDefaultTiles();
+    expect(tiles[0].weeklyGoal).toBe(5);
+    expect(tiles[0].metric?.weeklyGoal).toBe(3);
+    expect(tiles[0].metric?.step).toBe(5);
+    const entries = await repo.listEntries('tile-cviceni');
+    expect(entries).toHaveLength(1);
+    expect(entries[0].value).toBe(20);
+  });
+
+  it('nová instalace rovnou nese týdenní cíle', async () => {
+    const tiles = await fresh().ensureDefaultTiles();
+    expect(tiles[0].weeklyGoal).toBe(5);
+    expect(tiles[0].metric?.weeklyGoal).toBe(3);
+  });
+});

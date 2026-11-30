@@ -33,9 +33,23 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .big-row { display: flex; align-items: baseline; gap: 8px; }
 .big { font-size: 48px; font-weight: 700; line-height: 1; }
 .unit { font-size: 14px; color: var(--good-fg2); font-weight: 500; }
-.dots { display: flex; gap: 6px; }
-.dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--good); }
+.week { display: flex; flex-direction: column; gap: 8px; }
+.week-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mid { font-size: 28px; font-weight: 700; line-height: 1; }
+.chip { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 12px; background: var(--good); color: #fff; }
+.week-dots { display: flex; justify-content: space-between; gap: 4px; }
+.week-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--good); }
+.week-compact .dot { width: 16px; height: 16px; }
 .dot-on { background: var(--good); }
+.dot-today { box-shadow: 0 0 0 2px var(--good-bg), 0 0 0 4px var(--good-fg); }
+.week-label { font-size: 11px; color: var(--good-fg2); }
+.week-label-today { font-weight: 700; color: var(--good-fg); }
+.week-msg { font-size: 14px; font-weight: 600; color: var(--good-fg2); }
+.week-msg-done { color: var(--good-fg); }
+.week-msg-bad { color: #7c2d12; }
+.chart-title { font-size: 12px; color: var(--good-fg2); margin-bottom: 2px; }
+.facts-sub { font-size: 12px !important; font-weight: 500 !important; color: var(--good-fg2); }
 
 .btn-main { min-height: 52px; border-radius: 26px; border: 1.5px solid var(--good); background: transparent; color: var(--good); font-size: 16px; font-weight: 600; }
 .btn-main:hover:not(:disabled) { background: rgba(15, 107, 92, 0.08); }
@@ -44,6 +58,7 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .reps { margin-top: 6px; padding-top: 14px; border-top: 1px solid rgba(15, 107, 92, 0.25); display: flex; flex-direction: column; gap: 12px; }
 .reps-head { display: flex; align-items: baseline; justify-content: space-between; }
 .reps-head .muted { color: var(--good-fg2); }
+.reps .week { background: rgba(255, 255, 255, 0.45); border-radius: 14px; padding: 10px 12px; }
 .stepper { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.6); border-radius: 16px; padding: 6px; }
 .stepper button { width: 52px; height: 52px; border-radius: 26px; border: 0; background: var(--good); color: #fff; font-size: 26px; line-height: 1; }
 .stepper-val { font-size: 32px; font-weight: 700; }
