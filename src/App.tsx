@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ExerciseTile } from './components/ExerciseTile';
 import type { Repository } from './data/repository';
 import { dayKey } from './domain/stats';
+import { ImportError, parseImport } from './data/importData';
 import { downloadExport } from './exportData';
 import { useTileData } from './useTileData';
 
@@ -18,7 +19,9 @@ export function App({ repo }: { repo: Repository }) {
   const { tile, entries, error, reload } = useTileData(repo);
   const [toast, setToast] = useState<Toast | null>(null);
   const [today, setToday] = useState(() => dayKey(new Date()));
+  const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   // Po půlnoci a po návratu do aplikace přepočítat "dnes".
   useEffect(() => {
@@ -61,6 +64,19 @@ export function App({ repo }: { repo: Repository }) {
     showToast('Série smazána', () => repo.restoreEntry(id));
   }
 
+  async function importFile(file: File) {
+    try {
+      const result = await repo.importAll(parseImport(await file.text()));
+      await reload();
+      const parts = [`přidáno záznamů: ${result.entriesAdded}`];
+      if (result.entriesUpdated) parts.push(`aktualizováno: ${result.entriesUpdated}`);
+      if (result.entriesSkipped) parts.push(`už existovalo: ${result.entriesSkipped}`);
+      setImportMsg({ ok: true, text: `Import hotový, ${parts.join(', ')}.` });
+    } catch (e) {
+      setImportMsg({ ok: false, text: e instanceof ImportError ? e.message : 'Import se nepovedl, data zůstala beze změny.' });
+    }
+  }
+
   async function exportData() {
     downloadExport(await repo.exportAll());
   }
@@ -83,9 +99,30 @@ export function App({ repo }: { repo: Repository }) {
         onAddReps={(v) => void record(v, `${tile.metric?.name ?? 'Série'} ${v} ${tile.metric?.unit ?? ''}`.trim())}
       />
 
-      <button className="btn-export" onClick={() => void exportData()}>
-        Exportovat data (JSON)
-      </button>
+      <div className="data-row">
+        <button className="btn-export" onClick={() => void exportData()}>
+          Exportovat data (JSON)
+        </button>
+        <button className="btn-export" onClick={() => fileInput.current?.click()}>
+          Importovat data (JSON)
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void importFile(f);
+          }}
+        />
+      </div>
+      {importMsg && (
+        <p role="status" className={importMsg.ok ? 'import-ok' : 'error'}>
+          {importMsg.text}
+        </p>
+      )}
 
       {toast && (
         <div className="toast" role="status">

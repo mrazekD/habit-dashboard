@@ -2,7 +2,8 @@ import Dexie, { type EntityTable } from 'dexie';
 import { dayKey } from '../domain/stats';
 import { SCHEMA_VERSION, type Entry, type ExportFile, type Tile } from '../domain/types';
 import { newId } from './id';
-import type { Repository } from './repository';
+import { tileV1toV2, tileV2toV3 } from './migrations';
+import type { ImportResult, Repository } from './repository';
 
 class HabitDb extends Dexie {
   tiles!: EntityTable<Tile, 'id'>;
@@ -18,26 +19,11 @@ class HabitDb extends Dexie {
     // v2: týdenní cíle (cvičení 5 dní v týdnu, kliky 3 dny v týdnu).
     this.version(2)
       .stores({})
-      .upgrade((tx) =>
-        tx
-          .table('tiles')
-          .toCollection()
-          .modify((t: Partial<Tile> & { metric: Tile['metric'] }) => {
-            if (t.weeklyGoal === undefined) t.weeklyGoal = t.id === 'tile-cviceni' ? 5 : null;
-            if (t.metric && t.metric.weeklyGoal === undefined) t.metric.weeklyGoal = t.id === 'tile-cviceni' ? 3 : null;
-          })
-      );
-    // v3: tlačítka plus a mínus přidávají po jednom (původní výchozí krok 5 se mění na 1, vlastní hodnoty zůstávají).
+      .upgrade((tx) => tx.table('tiles').toCollection().modify((t) => void tileV1toV2(t)));
+    // v3: tlačítka plus a mínus přidávají po jednom.
     this.version(3)
       .stores({})
-      .upgrade((tx) =>
-        tx
-          .table('tiles')
-          .toCollection()
-          .modify((t: { metric: Tile['metric'] }) => {
-            if (t.metric && t.metric.step === 5) t.metric.step = 1;
-          })
-      );
+      .upgrade((tx) => tx.table('tiles').toCollection().modify((t) => void tileV2toV3(t)));
   }
 }
 
@@ -104,5 +90,30 @@ export class DexieRepository implements Repository {
   async exportAll(): Promise<ExportFile> {
     const [tiles, entries] = await Promise.all([this.db.tiles.toArray(), this.db.entries.toArray()]);
     return { schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), tiles, entries };
+  }
+
+  async importAll(file: ExportFile): Promise<ImportResult> {
+    const result: ImportResult = { tilesAdded: 0, entriesAdded: 0, entriesUpdated: 0, entriesSkipped: 0 };
+    await this.db.transaction('rw', this.db.tiles, this.db.entries, async () => {
+      for (const tile of file.tiles) {
+        if (!(await this.db.tiles.get(tile.id))) {
+          await this.db.tiles.add(tile);
+          result.tilesAdded += 1;
+        }
+      }
+      for (const entry of file.entries) {
+        const existing = await this.db.entries.get(entry.id);
+        if (!existing) {
+          await this.db.entries.add(entry);
+          result.entriesAdded += 1;
+        } else if (entry.updatedAt > existing.updatedAt) {
+          await this.db.entries.put(entry);
+          result.entriesUpdated += 1;
+        } else {
+          result.entriesSkipped += 1;
+        }
+      }
+    });
+    return result;
   }
 }

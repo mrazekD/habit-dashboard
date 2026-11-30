@@ -74,7 +74,9 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .delta-up { color: var(--good-fg); }
 .delta-down { color: #7c2d12; }
 
-.btn-export { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; }
+.data-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.import-ok { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--good-bg); color: var(--good-fg); font-size: 14px; }
+.btn-export { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; }
 
 .toast { position: fixed; left: 16px; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); max-width: 448px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 14px; }
 .toast button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #3a3e41; color: #fff; font-size: 14px; font-weight: 600; }
