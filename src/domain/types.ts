@@ -1,5 +1,5 @@
 /** Verze schématu exportovaných dat a lokální databáze. Zvyšuj při každé nekompatibilní změně. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type TileType = 'yesno';
 
@@ -7,7 +7,7 @@ export interface MetricConfig {
   /** Název sledované veličiny, např. "Kliky". */
   name: string;
   unit: string;
-  /** Počet opakování, které se nabídnou jako výchozí krok. */
+  /** O kolik opakování mění tlačítka plus a mínus. */
   step: number;
   /** Kolik dní v týdnu má mít veličina záznam, aby byl týden splněn. null = bez týdenního cíle. */
   weeklyGoal: number | null;

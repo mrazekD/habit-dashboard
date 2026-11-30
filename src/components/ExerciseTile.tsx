@@ -32,7 +32,7 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps, onDe
 
   const lastSet = [...entries].filter((e) => e.value !== null).sort((a, b) => b.ts.localeCompare(a.ts))[0]?.value;
   const [pending, setPending] = useState<number | null>(null);
-  const step = metric?.step ?? 5;
+  const step = metric?.step ?? 1;
   const value = pending ?? lastSet ?? 10;
 
   const weeks = weeklyReps(reps, today, 2);
@@ -114,7 +114,7 @@ export function ExerciseTile({ tile, entries, today, onMarkDone, onAddReps, onDe
             )}
           </div>
 
-          <RepsChart reps={reps} today={today} unit={metric.unit} />
+          <RepsChart sets={sets} today={today} unit={metric.unit} />
 
           <dl className="facts">
             <div>

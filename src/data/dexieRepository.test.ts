@@ -72,10 +72,28 @@ describe('migrace databáze', () => {
     const tiles = await repo.ensureDefaultTiles();
     expect(tiles[0].weeklyGoal).toBe(5);
     expect(tiles[0].metric?.weeklyGoal).toBe(3);
-    expect(tiles[0].metric?.step).toBe(5);
+    expect(tiles[0].metric?.step).toBe(1); // v3 mění původní výchozí krok 5 na 1
     const entries = await repo.listEntries('tile-cviceni');
     expect(entries).toHaveLength(1);
     expect(entries[0].value).toBe(20);
+  });
+
+  it('v2 → v3: krok 5 se změní na 1, vlastní krok zůstane', async () => {
+    const Dexie = (await import('dexie')).default;
+    for (const [step, expected] of [[5, 1], [10, 10]] as const) {
+      const name = `migrate-${n++}`;
+      const old = new Dexie(name);
+      old.version(1).stores({ tiles: 'id', entries: 'id, tileId, localDay, [tileId+localDay]' });
+      old.version(2).stores({});
+      await old.table('tiles').add({
+        id: 'tile-cviceni', type: 'yesno', title: 'Cvičení', direction: 'good', weeklyGoal: 5,
+        metric: { name: 'Kliky', unit: '×', step, weeklyGoal: 3 }, createdAt: 'a', updatedAt: 'a', deletedAt: null
+      });
+      old.close();
+      const tiles = await new DexieRepository(name).ensureDefaultTiles();
+      expect(tiles[0].metric?.step).toBe(expected);
+      expect(tiles[0].metric?.weeklyGoal).toBe(3);
+    }
   });
 
   it('nová instalace rovnou nese týdenní cíle', async () => {

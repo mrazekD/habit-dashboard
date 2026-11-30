@@ -65,12 +65,15 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .btn-reps { min-height: 52px; border-radius: 26px; border: 0; background: var(--good); color: #fff; font-size: 16px; font-weight: 600; }
 .btn-reps:active { filter: brightness(0.92); }
 
-.chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 120px; padding-top: 4px; }
+.chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 148px; padding-top: 4px; }
 .chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; }
 .chart-val { font-size: 11px; height: 14px; color: var(--good-fg2); font-weight: 500; }
 .chart-val-best { font-weight: 700; color: var(--good-fg); }
-.chart-bar { width: 100%; border-radius: 4px 4px 2px 2px; background: #7fbfb2; }
-.chart-bar-best { background: var(--good); }
+.chart-bar { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 2px 2px; overflow: hidden; }
+.chart-bar-empty { background: #7fbfb2; }
+.chart-bar .seg { flex-basis: 0; min-height: 3px; background: #7fbfb2; border-top: 2px solid var(--good-bg); }
+.chart-bar .seg:last-child { border-top: 0; }
+.chart-bar-best .seg { background: var(--good); }
 .chart-bar-today { outline: 2px solid var(--good-fg); outline-offset: 1px; }
 .chart-day { font-size: 11px; color: var(--good-fg2); }
 

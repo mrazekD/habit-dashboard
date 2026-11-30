@@ -27,6 +27,17 @@ class HabitDb extends Dexie {
             if (t.metric && t.metric.weeklyGoal === undefined) t.metric.weeklyGoal = t.id === 'tile-cviceni' ? 3 : null;
           })
       );
+    // v3: tlačítka plus a mínus přidávají po jednom (původní výchozí krok 5 se mění na 1, vlastní hodnoty zůstávají).
+    this.version(3)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('tiles')
+          .toCollection()
+          .modify((t: { metric: Tile['metric'] }) => {
+            if (t.metric && t.metric.step === 5) t.metric.step = 1;
+          })
+      );
   }
 }
 
@@ -49,7 +60,7 @@ export class DexieRepository implements Repository {
       title: 'Cvičení',
       direction: 'good',
       weeklyGoal: 5,
-      metric: { name: 'Kliky', unit: '×', step: 5, weeklyGoal: 3 },
+      metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 },
       createdAt: now,
       updatedAt: now,
       deletedAt: null
