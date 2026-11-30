@@ -92,17 +92,18 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .set-sum { font-size: 14px; font-weight: 600; color: var(--good-fg); }
 .set-prev { font-size: 13px; color: var(--good-fg2); }
 
-.hbars { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.hrow { display: flex; flex-direction: column; gap: 3px; }
-.hrow-head { display: flex; align-items: baseline; justify-content: space-between; }
-.hrow-date { font-size: 12px; color: var(--good-fg2); }
-.hrow-current .hrow-date { font-weight: 700; color: var(--good-fg); }
-.hrow-area { min-width: 0; overflow-x: auto; padding: 2px; margin: -2px; }
-.hrow-empty { font-size: 13px; color: var(--good-fg2); }
-.hbar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; }
-.hrow-current .hbar { outline: 2px solid var(--good-fg); outline-offset: 1px; }
-.hseg { flex: 1 1 0; min-width: 18px; display: flex; align-items: center; justify-content: center; background: #7fbfb2; color: var(--good-fg); font-size: 13px; font-weight: 700; border-left: 2px solid var(--good-bg); }
-.hseg:first-child { border-left: 0; }
-.hbar-best .hseg { background: var(--good); color: #fff; }
-.hrow-total { font-size: 14px; font-weight: 600; color: var(--good-fg2); }
-.hrow-total-best { font-weight: 700; color: var(--good-fg); }
+.chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 3px; height: 148px; padding-top: 4px; }
+.chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; }
+.chart-col-week { margin-left: 8px; }
+.chart-val { font-size: 11px; height: 14px; color: var(--good-fg2); font-weight: 500; }
+.chart-val-best { font-weight: 700; color: var(--good-fg); }
+.chart-bar { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 2px 2px; overflow: hidden; }
+.chart-bar-empty { background: #b6dcd3; }
+.chart-bar-today { outline: 2px solid var(--good-fg); outline-offset: 1px; }
+.chart-bar .seg { flex-basis: 0; min-height: 3px; border-top: 2px solid var(--good-bg); }
+.chart-bar .seg:last-child { border-top: 0; }
+.chart-day { font-size: 11px; color: var(--good-fg2); }
+.chart-day-today { font-weight: 700; color: var(--good-fg); }
+.legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--good-fg2); }
+.legend-bar { flex: 1; max-width: 120px; height: 10px; border-radius: 5px; }
+.legend-note { margin-left: auto; }

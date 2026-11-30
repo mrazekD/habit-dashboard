@@ -151,21 +151,3 @@ export function previousSetDay(sets: Map<string, RepSet[]>, today: string): stri
   for (const day of sets.keys()) if (day < today && (best === null || day > best)) best = day;
   return best;
 }
-
-export interface WeekSets {
-  /** Pondělí týdne. */
-  start: string;
-  /** Jednotlivé série týdne v pořadí zápisu. */
-  sets: number[];
-  total: number;
-}
-
-/** Série za posledních `n` týdnů včetně aktuálního, od nejstaršího. */
-export function weeklySets(sets: Map<string, RepSet[]>, today: string, n: number): WeekSets[] {
-  const thisWeek = weekStart(today);
-  return Array.from({ length: n }, (_, i) => {
-    const start = addDays(thisWeek, -7 * (n - 1 - i));
-    const values = weekDays(start).flatMap((d) => (sets.get(d) ?? []).map((s) => s.value));
-    return { start, sets: values, total: values.reduce((a, b) => a + b, 0) };
-  });
-}

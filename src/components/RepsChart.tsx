@@ -1,4 +1,4 @@
-import { weeklySets, type RepSet } from '../domain/stats';
+import { lastDays, weekStart, type RepSet } from '../domain/stats';
 
 interface Props {
   sets: Map<string, RepSet[]>;
@@ -6,59 +6,68 @@ interface Props {
   unit: string;
 }
 
-const WEEKS = 8;
-/** Nejmenší šířka jedné série v pixelech, aby se do ní vešlo číslo. */
-const MIN_SEG = 18;
+const DAYS = 14;
+const BAR_MAX = 104;
+const WEEKDAYS = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
+// Světlá a tmavá barva série. Tmavší série = více opakování (rozlišení je ve světlosti, ne v odstínu).
+const LIGHT = [182, 220, 211];
+const DARK = [11, 79, 68];
 
-function shortDate(key: string): string {
-  const [, m, d] = key.split('-').map(Number);
-  return `${d}.${m}.`;
+function weekday(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return WEEKDAYS[new Date(y, m - 1, d).getDay()];
+}
+
+function shade(value: number, min: number, max: number): string {
+  const t = max === min ? 0.6 : (value - min) / (max - min);
+  const c = LIGHT.map((l, i) => Math.round(l + (DARK[i] - l) * t));
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 }
 
 /**
- * Součty opakování po týdnech jako vodorovné pruhy. Každá série je samostatný úsek
- * s číslem uvnitř (nejstarší vlevo), mezi úseky je mezera. Pruhy jsou vodorovné proto,
- * aby se do každé série vešlo číslo i při malém počtu opakování.
+ * Opakování za posledních 14 dní. Sloupec dne je rozdělený na jednotlivé série
+ * (první zapsaná dole, mezi sériemi je mezera, bez čísel). Čím tmavší série, tím víc
+ * opakování měla. Mezera před pondělím odděluje týdny.
  */
 export function RepsChart({ sets, today, unit }: Props) {
-  const all = weeklySets(sets, today, WEEKS);
-  const firstData = all.findIndex((w) => w.total > 0);
-  const from = firstData === -1 ? all.length - 1 : Math.min(firstData, all.length - 1);
-  const weeks = all.slice(from);
-  const max = Math.max(...weeks.map((w) => w.total), 1);
-  const best = Math.max(...weeks.map((w) => w.total));
+  const days = lastDays(today, DAYS);
+  const perDay = days.map((d) => (sets.get(d) ?? []).map((s) => s.value));
+  const totals = perDay.map((v) => v.reduce((a, b) => a + b, 0));
+  const allValues = perDay.flat();
+  const min = allValues.length ? Math.min(...allValues) : 0;
+  const max = allValues.length ? Math.max(...allValues) : 0;
+  const maxTotal = Math.max(...totals, 1);
+  const bestTotal = Math.max(...totals);
 
   return (
     <div>
-      <div className="chart-title">Opakování po týdnech, každá série zvlášť</div>
-      <ol className="hbars" aria-label={`Opakování po týdnech, nejvíce ${best} ${unit} za týden`}>
-        {weeks.map((w, i) => {
-          const isBest = w.total > 0 && w.total === best;
-          const current = i === weeks.length - 1;
-          const width = `max(${((w.total / max) * 100).toFixed(1)}%, ${w.sets.length * MIN_SEG}px)`;
+      <div className="chart-title">Opakování za posledních 14 dní, každá série zvlášť</div>
+      <div className="chart" role="img" aria-label={`Opakování za posledních ${DAYS} dní, nejvíce ${bestTotal} ${unit} za den`}>
+        {days.map((d, i) => {
+          const total = totals[i];
+          const height = total > 0 ? Math.max(8, Math.round((total / maxTotal) * BAR_MAX)) : 2;
+          const weekGap = d === weekStart(d) && i > 0;
           return (
-            <li key={w.start} className={`hrow${current ? ' hrow-current' : ''}`}>
-              <div className="hrow-head">
-                <span className="hrow-date">{current ? `${shortDate(w.start)} (tento týden)` : shortDate(w.start)}</span>
-                <span className={`hrow-total${isBest ? ' hrow-total-best' : ''}`}>{w.total > 0 ? `${w.total} ${unit}` : ''}</span>
-              </div>
-              <div className="hrow-area">
-                {w.total === 0 ? (
-                  <span className="hrow-empty">{current ? 'zatím nic' : '–'}</span>
-                ) : (
-                  <span className={`hbar${isBest ? ' hbar-best' : ''}`} style={{ width }}>
-                    {w.sets.map((v, k) => (
-                      <span key={k} className="hseg" style={{ flexGrow: v }}>
-                        {v}
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </div>
-            </li>
+            <div className={`chart-col${weekGap ? ' chart-col-week' : ''}`} key={d}>
+              <span className={`chart-val${total > 0 && total === bestTotal ? ' chart-val-best' : ''}`}>{total > 0 ? total : ''}</span>
+              <span className={`chart-bar${d === today ? ' chart-bar-today' : ''}${total === 0 ? ' chart-bar-empty' : ''}`} style={{ height: `${height}px` }}>
+                {perDay[i].map((v, k) => (
+                  <span key={k} className="seg" style={{ flexGrow: v, background: shade(v, min, max) }} title={`${v} ${unit}`} />
+                ))}
+              </span>
+              <span className={`chart-day${d === today ? ' chart-day-today' : ''}`}>{weekday(d)}</span>
+            </div>
           );
         })}
-      </ol>
+      </div>
+      {allValues.length > 0 && (
+        <div className="legend" aria-hidden="true">
+          <span>{min} {unit}</span>
+          <span className="legend-bar" style={{ background: `linear-gradient(90deg, ${shade(min, min, max)}, ${shade(max, min, max)})` }} />
+          <span>{max} {unit}</span>
+          <span className="legend-note">v jedné sérii</span>
+        </div>
+      )}
     </div>
   );
 }

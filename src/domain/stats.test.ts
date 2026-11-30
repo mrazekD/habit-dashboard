@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, bestDay, countInWeek, doneDays, lastDays, previousSetDay, repsByDay, repsDays, setsByDay, weeklySets, weekDays, weekStart, weekStatus, weekStreak, weeklyReps
+  addDays, bestDay, countInWeek, doneDays, lastDays, previousSetDay, repsByDay, repsDays, setsByDay, weekDays, weekStart, weekStatus, weekStreak, weeklyReps
 } from './stats';
 import type { Entry } from './types';
 
@@ -117,19 +117,5 @@ describe('jednotlivé série', () => {
     const sets = setsByDay([at('2026-11-20', 9, 30), at('2026-11-23', 9, 30), at('2026-11-25', 9, 35)]);
     expect(previousSetDay(sets, '2026-11-25')).toBe('2026-11-23');
     expect(previousSetDay(sets, '2026-11-20')).toBeNull();
-  });
-});
-
-describe('weeklySets', () => {
-  it('rozdělí týden na jednotlivé série v pořadí dnů a zápisu', () => {
-    const at = (day: string, hour: number, value: number): Entry => ({
-      ...entry(day, value), ts: `${day}T${String(hour).padStart(2, '0')}:00:00.000Z`
-    });
-    const sets = setsByDay([at('2026-11-25', 18, 20), at('2026-11-23', 9, 30), at('2026-11-23', 8, 25), at('2026-11-17', 9, 40)]);
-    const w = weeklySets(sets, '2026-11-26', 2);
-    expect(w.map((x) => x.start)).toEqual(['2026-11-16', '2026-11-23']);
-    expect(w[0].sets).toEqual([40]);
-    expect(w[1].sets).toEqual([25, 30, 20]);
-    expect(w[1].total).toBe(75);
   });
 });
