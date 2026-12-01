@@ -1,7 +1,13 @@
 /** Verze schématu exportovaných dat a lokální databáze. Zvyšuj při každé nekompatibilní změně. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
-export type TileType = 'yesno';
+/**
+ * yesno: ano/ne denně s volitelnými sériemi (cvičení)
+ * duration: jednorázové zápisy délky v minutách (schůzky)
+ * timer: start/stop, výsledkem je záznam s minutami (soustředění)
+ * counter: každé klepnutí je jeden záznam s hodnotou 1 (drobnosti)
+ */
+export type TileType = 'yesno' | 'duration' | 'timer' | 'counter';
 
 export interface MetricConfig {
   /** Název sledované veličiny, např. "Kliky". */
@@ -22,6 +28,8 @@ export interface Tile {
   metric: MetricConfig | null;
   /** Kolik dní v týdnu (po–ne) má být dlaždice splněná, aby byl týden splněn. null = bez týdenního cíle. */
   weeklyGoal: number | null;
+  /** Čas spuštění běžícího časovače (ISO), jinak null. Jen u typu timer. */
+  runningSince: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;

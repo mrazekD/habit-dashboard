@@ -109,3 +109,52 @@ h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--good-fg2); }
 .legend-bar { flex: 1; max-width: 120px; height: 10px; border-radius: 5px; }
 .legend-note { margin-left: auto; }
+
+/* Záložky Cvičení / Práce */
+.tabs { display: flex; gap: 8px; }
+.tab { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid #b9b4a8; background: transparent; color: var(--ink); font-size: 15px; font-weight: 600; }
+.tab-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* Práce */
+.work { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.card h3 { margin: 0; font-size: 15px; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.small { font-size: 12px; margin: 0; }
+.tile-bad { --good: #9a3412; --good-bg: #f7e4d8; --good-fg: #7c2d12; --good-fg2: #8a3a1d; }
+.daybar { display: flex; height: 36px; border-radius: 10px; overflow: hidden; border: 1px solid #cfcabd; }
+.daybar-meet, .wk-seg-meet { background: repeating-linear-gradient(45deg, #9a3412 0 5px, #f7e4d8 5px 9px); }
+.daybar-focus, .wk-seg-focus { background: #0f6b5c; }
+.daybar-focus { border-left: 2px solid #fff; }
+.daybar-other { background: #ece8de; border-left: 2px solid #fff; }
+.legend3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4a4e4b; }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.sw-meet { background: repeating-linear-gradient(45deg, #9a3412 0 3px, #f7e4d8 3px 5px); }
+.sw-focus { background: #0f6b5c; }
+.sw-other { background: #ece8de; border: 1px solid #b9b4a8; }
+.lg-val { font-size: 20px; font-weight: 700; }
+.lg-pct { font-size: 12px; color: #4a4e4b; }
+.insight { margin: 0; font-size: 14px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; background: var(--paper); }
+.bar-track { height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.12); overflow: hidden; }
+.bar-fill { height: 6px; background: var(--good); }
+.chips-row { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+.chips-label { font-size: 13px; font-weight: 500; }
+.btn-chip { flex: 1; min-height: 44px; border-radius: 22px; border: 0; background: var(--good); color: #fff; font-size: 14px; font-weight: 600; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pair .tile { min-height: 176px; }
+.stepper-mini { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-top: 6px; }
+.stepper-mini button { min-height: 44px; border-radius: 22px; border: 1.5px solid var(--good); background: transparent; color: var(--good); font-size: 22px; line-height: 1; width: 44px; flex-shrink: 0; }
+.stepper-mini button:disabled { opacity: 0.4; cursor: default; }
+.stepper-mini .plus { flex: 1; width: auto; border: 0; background: var(--good); color: #fff; font-size: 15px; font-weight: 600; }
+.wk-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 100px; }
+.wk-labels { display: flex; justify-content: space-between; gap: 10px; }
+.wk-col { flex: 1; min-width: 0; text-align: center; font-size: 12px; line-height: 1.35; color: #4a4e4b; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; }
+.wk-bar { display: flex; flex-direction: column-reverse; border-radius: 6px 6px 2px 2px; overflow: hidden; }
+.wk-seg-focus { border-bottom: 2px solid #fff; }
+.wk-day { font-weight: 500; color: var(--ink); }
+.wk-day-today { font-weight: 700; }
+
+.pair .tile-head { flex-wrap: wrap; gap: 2px 8px; }
+.pair .big { font-size: 36px; }
+.big-row { flex-wrap: wrap; }

@@ -29,8 +29,12 @@ describe('parseImport', () => {
     expect(f.tiles[0].weeklyGoal).toBe(4);
     expect(f.tiles[0].metric).toEqual({ name: 'Kliky', unit: '×', step: 1, weeklyGoal: 2 });
   });
+  it('soubor verze 3 dostane runningSince null', () => {
+    const f = parseImport(fileV(3, { ...baseTile, weeklyGoal: 5, metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 } }));
+    expect(f.tiles[0].runningSince).toBeNull();
+  });
   it('soubor aktuální verze projde beze změny', () => {
-    const tile = { ...baseTile, weeklyGoal: 5, metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 } };
+    const tile = { ...baseTile, weeklyGoal: 5, runningSince: null, metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 } };
     expect(parseImport(fileV(SCHEMA_VERSION, tile)).tiles[0]).toEqual(tile);
   });
   it('odmítne soubor z novější verze a nic nemění', () => {
@@ -45,7 +49,7 @@ describe('parseImport', () => {
 });
 
 describe('DexieRepository.importAll', () => {
-  const tile = { ...baseTile, weeklyGoal: 5, metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 } };
+  const tile = { ...baseTile, weeklyGoal: 5, runningSince: null, metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 } };
 
   it('přidá záznamy a podruhé je nezdvojí', async () => {
     const repo = fresh();

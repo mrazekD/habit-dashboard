@@ -13,9 +13,11 @@ export interface ImportResult {
  * později serverová databáze se synchronizací, bez zásahu do UI.
  */
 export interface Repository {
-  /** Vrátí dlaždice, nebo je při prvním spuštění založí. */
+  /** Vrátí dlaždice a založí ty výchozí, které v databázi chybí. */
   ensureDefaultTiles(): Promise<Tile[]>;
   listEntries(tileId: string): Promise<Entry[]>;
+  /** Nastaví nebo zruší čas spuštění časovače dlaždice. */
+  setRunningSince(tileId: string, iso: string | null): Promise<void>;
   addEntry(input: { tileId: string; value: number | null; note?: string | null; now?: Date }): Promise<Entry>;
   /** Soft delete: záznam zůstane v databázi a v exportu s `deletedAt`. */
   deleteEntry(id: string): Promise<void>;

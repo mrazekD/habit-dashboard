@@ -2,7 +2,8 @@ import Dexie, { type EntityTable } from 'dexie';
 import { dayKey } from '../domain/stats';
 import { SCHEMA_VERSION, type Entry, type ExportFile, type Tile } from '../domain/types';
 import { newId } from './id';
-import { tileV1toV2, tileV2toV3 } from './migrations';
+import { tileV1toV2, tileV2toV3, tileV3toV4 } from './migrations';
+import { defaultTiles, TILE_IDS } from '../domain/tiles';
 import type { ImportResult, Repository } from './repository';
 
 class HabitDb extends Dexie {
@@ -24,10 +25,14 @@ class HabitDb extends Dexie {
     this.version(3)
       .stores({})
       .upgrade((tx) => tx.table('tiles').toCollection().modify((t) => void tileV2toV3(t)));
+    // v4: běžící časovač (runningSince) a nové typy dlaždic (schůzky, soustředění, drobnosti).
+    this.version(4)
+      .stores({})
+      .upgrade((tx) => tx.table('tiles').toCollection().modify((t) => void tileV3toV4(t)));
   }
 }
 
-export const DEFAULT_TILE_ID = 'tile-cviceni';
+export const DEFAULT_TILE_ID = TILE_IDS.cviceni;
 
 export class DexieRepository implements Repository {
   private db: HabitDb;
@@ -37,22 +42,19 @@ export class DexieRepository implements Repository {
   }
 
   async ensureDefaultTiles(): Promise<Tile[]> {
-    const existing = await this.db.tiles.toArray();
-    if (existing.length > 0) return existing.filter((t) => t.deletedAt === null);
     const now = new Date().toISOString();
-    const tile: Tile = {
-      id: DEFAULT_TILE_ID,
-      type: 'yesno',
-      title: 'Cvičení',
-      direction: 'good',
-      weeklyGoal: 5,
-      metric: { name: 'Kliky', unit: '×', step: 1, weeklyGoal: 3 },
-      createdAt: now,
-      updatedAt: now,
-      deletedAt: null
-    };
-    await this.db.tiles.add(tile);
-    return [tile];
+    const existing = await this.db.tiles.toArray();
+    const have = new Set(existing.map((t) => t.id));
+    const missing = defaultTiles(now).filter((t) => !have.has(t.id));
+    if (missing.length > 0) await this.db.tiles.bulkAdd(missing);
+    const all = [...existing, ...missing].filter((t) => t.deletedAt === null);
+    const order = defaultTiles(now).map((t) => t.id);
+    const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+    return all.sort((a, b) => rank(a.id) - rank(b.id));
+  }
+
+  async setRunningSince(tileId: string, iso: string | null): Promise<void> {
+    await this.db.tiles.update(tileId, { runningSince: iso, updatedAt: new Date().toISOString() });
   }
 
   async listEntries(tileId: string): Promise<Entry[]> {

@@ -16,10 +16,17 @@ export function tileV2toV3<T extends LooseTile>(t: T): T {
   return t;
 }
 
+/** v3 → v4: běžící časovač (runningSince). */
+export function tileV3toV4<T extends LooseTile>(t: T): T {
+  if (t.runningSince === undefined) t.runningSince = null;
+  return t;
+}
+
 /** Převede dlaždici ze souboru verze `from` na aktuální schéma. */
 export function migrateTile(t: LooseTile, from: number): Tile {
   if (from < 2) tileV1toV2(t);
   if (from < 3) tileV2toV3(t);
+  if (from < 4) tileV3toV4(t);
   if (from > SCHEMA_VERSION) throw new Error(`Neznámá verze schématu ${from}`);
   return t as Tile;
 }
